@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  bezubanloll-api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: bezubanloll-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_PATH=/data/bezubanloll_prod.sqlite
+      - DEFAULT_LLM_PROVIDER=mock
+      - SECRET_KEY=bezubanloll-super-secret-production-encryption-key-32chars
+    volumes:
+      - bezubanloll-data:/data
+    restart: unless-stopped
+
+  bezubanloll-web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: bezubanloll-web
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - bezubanloll-api
+    restart: unless-stopped
+
+volumes:
+  bezubanloll-data:
